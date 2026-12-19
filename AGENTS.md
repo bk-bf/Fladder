@@ -12,34 +12,32 @@ push to upstream, and never open a PR against it from an automated session.
 
 ## How this fork stays current
 
-Nobody merges this by hand. A `mon` check named `fladder` runs
-`.fork/bin/behind` in this checkout once an hour on ubuntuserver. While it exits
-zero nothing happens and nothing is spent. When it exits non-zero, mon starts a
-Claude Code session here — tagged `ci/cl`, in `acceptEdits` — which merges
-upstream in, resolves the conflicts, verifies, and pushes. If it cannot, it
-stops without pushing and says what it needs.
+Nobody merges this by hand. The Fork bot, a pinned thread in the T3 project
+`~` on ubuntuserver, has a daily scheduled task, "Fladder upstream check", at
+06:30. In a fresh session it runs `git fetch upstream` here and then
+`.fork/bin/behind`. While `fork` is level with `upstream/develop` nothing
+happens and nothing is spent. When `fork` is behind, the bot launches one
+top-level T3 session in the Fladder project, which merges upstream in as this
+file says ("Merging upstream in", "Generated files", "Checking the result"
+with `.fork/bin/verify --build`), pushes `fork` and `dev`, and records the
+result on a bk-bf/Fladder issue. If it cannot, it pushes nothing and says what
+it needs on that issue.
 
-The session runs in this directory, which is why this file is the place merge
-conventions belong: it is read before the work starts.
+The merge session runs in a worktree of this repo, which is why this file is
+the place merge conventions belong: it is read before the work starts.
 
 | | |
 |---|---|
 | Checkout | `~/Documents/Projects/Fladder` on ubuntuserver |
-| mon | `~/Documents/Projects/mon`, config `~/.config/mon/monitors.json` |
-| Reading it back | `mon sessions`, `mon show <id>`, `mon steer <id> "…"` |
-| Also visible at | the dashboard's Monitor page |
+| Bot | Fork, instructions in `~/.claude/bots/fork.md` |
+| Record of each run | the issues of bk-bf/Fladder |
 
-### `.fork/bin/behind` is the trigger, and its output is load-bearing
+### `.fork/bin/behind` is the trigger
 
 It exits non-zero when `fork` is behind `upstream/develop`, and prints how far
-behind along with the upstream tip.
-
-**mon hashes that output to decide whether this is news.** A failing check that
-keeps saying the same thing is acted on once, not once per poll. So whatever it
-prints must change only when there is genuinely something new to try — the
-upstream tip, and nothing else. Adding a timestamp, a duration, a commit count
-that moves on its own, or anything else that drifts would start a fresh merge
-session every hour on a merge that already failed.
+behind along with the upstream tip. Only the exit status and the text are read,
+by the bot's session once a day; nothing hashes or compares the output, so it
+may carry whatever helps a reader.
 
 An upstream that cannot be reached exits non-zero on purpose rather than
 reporting the fork as level. A fork nobody can ask about must not read as one
@@ -137,25 +135,9 @@ worth stopping a merge over.
 
 ## Changing the automation
 
-There is no `mon edit`. A check is changed by removing it and registering it
-again, and a monitor's identity is its name, source and project together — so
-re-registering under the same name at a new path is correctly treated as a
-different check, and the old one retires itself at its next tick. A new
-registration is picked up within about ten seconds; no restart is needed.
-
-```sh
-MON=~/Documents/Projects/mon/mon
-$MON rm fladder
-$MON check fladder \
-  --run '.fork/bin/behind' \
-  --then '<what the session is asked to do>' \
-  --project ~/Documents/Projects/Fladder \
-  --mode acceptEdits --tag ci/cl \
-  --title 'merge upstream Fladder into the fork'
-```
-
-Removing a *tail* monitor (docker, journald, file) still wants a
-`systemctl --user restart mon.service`; checks retire on their own.
+The routine and its wording belong to the Fork bot: its instructions file
+(`~/.claude/bots/fork.md`) and its scheduled task. A change is handed to the
+bot's main thread, never made here, and this file is updated to match.
 
 ## GitHub Actions on this fork
 
