@@ -104,8 +104,9 @@ pgrep -af build_runner
 `--build` compiles the Linux app. `--regen` rebuilds the generated files first
 and is **not** part of a normal merge — see "Generated files" above for why.
 
-The toolchain is pinned by `.fvmrc` to Flutter 3.35.7 and lives at
-`~/opt/flutter/bin` on this host — it is not on `PATH` by default.
+The toolchain is pinned by `.fvmrc`, which upstream moves; `~/opt/flutter/bin`
+on this host holds that version and is not on `PATH` by default. When a merge
+moves `.fvmrc`, replace `~/opt/flutter` with the new version before verifying.
 
 **Never push a merge that has not passed `--build`.** Compiling is the only
 check that proves the result works; analyze and test between them do not.
@@ -171,6 +172,11 @@ Local `.fork/bin/verify --regen --build` is what actually gates a merge here.
 
 ## What this fork changes
 
-Nothing yet — `kirill` is upstream's `develop` plus this file and `.fork/`. Once
-that stops being true, record what diverged and why, because that is exactly the
-context a merge session needs to decide which side wins a conflict.
+Besides this file and `.fork/`:
+
+- **Episode List/Grid view is remembered** (season page, plus a Row/List/Grid
+  toggle on the series page), carried from upstream PR
+  https://github.com/DonutWare/Fladder/pull/1168 ahead of its merge. Upstream
+  is holding it for a season screen redesign. Once upstream merges it, take
+  upstream's side; if the redesign lands instead, keep the choice persisting
+  (`ClientSettingsModel.episodeViewType`) on whatever replaces the screen.
