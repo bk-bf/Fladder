@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Is our line behind upstream?
-#
-# Exit non-zero when there is something to merge. The output is the answer's
-# identity — mon hashes it to decide whether this is news, so it must name the
-# upstream tip and nothing that drifts on its own. No dates, no counters that
-# move while upstream is still, or a merge that failed would be retried every
-# hour instead of once per upstream change.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
