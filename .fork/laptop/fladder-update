@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# https://github.com/bk-bf/Fladder/issues/2
+set -euo pipefail
+
+server=${FLADDER_SERVER:-ubuntu}
+root=${FLADDER_HOME:-$HOME/.local/share/fladder-fork}
+remote_build='$HOME/Documents/Projects/Fladder/.fork/bin/build-release'
+ssh_opts=(-o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=30)
+
+notify_fail() {
+  ssh "${ssh_opts[@]}" "$server" \
+    "NOTIFY_KEY=$(printf '%q' "$1") notify fladder-laptop 'Fladder update failed on the laptop' $(printf '%q' "$2. The laptop keeps running the Fladder it has.") default" </dev/null || true
+}
+
+fail() {
+  echo "fladder-update: $2" >&2
+  notify_fail "$1" "$2"
+  exit 1
+}
+
+status() {
+  if [[ -L $root/current ]]; then
+    echo "runs fork build $(readlink "$root/current") from $root/current"
+  else
+    echo "no fork build installed yet"
+  fi
+}
+
+update() {
+  local build name
+  mkdir -p "$root"
+  exec 9>"$root/.lock"
+  flock -n 9 || { echo "another update is running"; return 0; }
+  if ! ssh "${ssh_opts[@]}" "$server" true </dev/null 2>/dev/null; then
+    echo "$server is unreachable; the next run checks again"
+    return 0
+  fi
+  build=$(ssh "${ssh_opts[@]}" "$server" \
+    "systemd-run --user --quiet --collect --wait --pipe --unit=fladder-build-\$(date +%s) $remote_build" </dev/null) \
+    || fail build "building the fork on $server failed; its log is in ~/.local/state/fladder-build there"
+  name=${build##*/}
+  [[ $name =~ ^[0-9a-f]{12}$ ]] || fail build "build-release on $server printed an unexpected path: $build"
+  if [[ $(readlink "$root/current" 2>/dev/null) == "$name" ]]; then
+    echo "already runs $name"
+    return 0
+  fi
+  rm -rf "$root/$name.partial"
+  rsync -a "$server:$build/" "$root/$name.partial/" || fail "rsync-$name" "copying $build from $server failed"
+  rm -rf "$root/$name"
+  mv "$root/$name.partial" "$root/$name"
+  ln -sfn "$name" "$root/current.tmp"
+  mv -T "$root/current.tmp" "$root/current"
+  ls -1dt "$root"/*/ | grep -v "/$name/\$" | tail -n +2 | xargs -r rm -rf
+  echo "now runs $name; restart Fladder to load it"
+}
+
+case ${1:-update} in
+  update) update ;;
+  status) status ;;
+  *) echo "usage: fladder-update [update | status]" >&2; exit 2 ;;
+esac

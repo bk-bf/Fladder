@@ -1,0 +1,9 @@
+[Unit]
+Description=Fladder: install the fork's current build from the server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fladder-update
+TimeoutStartSec=50min

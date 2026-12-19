@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# https://github.com/bk-bf/Fladder/issues/2
+set -euo pipefail
+
+repo=$(cd "$(dirname "$(readlink -f "$0")")/../.." && git rev-parse --show-toplevel)
+repo=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
+repo=${repo%/.git}
+state=${FLADDER_BUILD_STATE:-$HOME/.local/state/fladder-build}
+branch=${1:-fork}
+keep=3
+export PATH="$HOME/opt/flutter/bin:$PATH"
+
+mkdir -p "$state/builds"
+exec 9>"$state/lock"
+flock 9
+
+sha=$(git -C "$repo" ls-remote origin "refs/heads/$branch" | cut -c1-40)
+[[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "build-release: cannot read $branch from origin" >&2; exit 1; }
+name=${sha:0:12}
+out=$state/builds/$name
+log=$state/build-$name.log
+
+if [[ ! -x $out/fladder ]]; then
+  git -C "$repo" fetch -q origin "$branch"
+  src=$state/src
+  if [[ -d $src/.git || -f $src/.git ]]; then
+    git -C "$src" checkout -q --force --detach "$sha"
+  else
+    rm -rf "$src"
+    git -C "$repo" worktree add -q --detach "$src" "$sha"
+  fi
+  if ! (cd "$src" && flutter pub get && flutter build linux --release) >"$log" 2>&1; then
+    echo "build-release: building $name failed; the log is $log" >&2
+    exit 1
+  fi
+  rm -rf "$out.partial"
+  cp -a "$src/build/linux/x64/release/bundle" "$out.partial"
+  mv "$out.partial" "$out"
+  ls -1dt "$state"/builds/*/ | tail -n +$((keep + 1)) | xargs -r rm -rf
+  find "$state" -maxdepth 1 -name 'build-*.log' -mtime +14 -delete
+fi
+
+echo "$out"
