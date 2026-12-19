@@ -29,6 +29,7 @@ if [[ ! -x $out/fladder ]]; then
     rm -rf "$src"
     git -C "$repo" worktree add -q --detach "$src" "$sha"
   fi
+  rm -rf "$src/build/linux"
   if ! (cd "$src" && flutter pub get && flutter build linux --release) >"$log" 2>&1; then
     echo "build-release: building $name failed; the log is $log" >&2
     exit 1
