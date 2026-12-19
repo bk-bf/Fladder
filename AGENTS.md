@@ -1,6 +1,6 @@
 # Fladder — fork conventions
 
-This is a fork of `Fladder-App/Fladder`. Our line is the **`kirill`** branch; it
+This is a fork of `DonutWare/Fladder`. Our line is the **`fork`** branch; it
 is the default branch here and everything ships from it. Upstream's own `main`
 is their release branch, which is why ours is not called that.
 
@@ -31,7 +31,7 @@ conventions belong: it is read before the work starts.
 
 ### `.fork/bin/behind` is the trigger, and its output is load-bearing
 
-It exits non-zero when `kirill` is behind `upstream/develop`, and prints how far
+It exits non-zero when `fork` is behind `upstream/develop`, and prints how far
 behind along with the upstream tip.
 
 **mon hashes that output to decide whether this is news.** A failing check that
@@ -47,7 +47,7 @@ that is up to date.
 
 ## Merging upstream in
 
-Merge `upstream/develop` into `kirill`. `git rerere` is enabled, so a conflict
+Merge `upstream/develop` into `fork`. `git rerere` is enabled, so a conflict
 resolved once replays automatically the next time the same one appears — do not
 disable it, and do not resolve a conflict in a way you would not want repeated.
 
@@ -151,7 +151,7 @@ $MON check fladder \
   --then '<what the session is asked to do>' \
   --project ~/Documents/Projects/Fladder \
   --mode acceptEdits --tag ci/cl \
-  --title 'merge upstream Fladder into the kirill fork'
+  --title 'merge upstream Fladder into the fork'
 ```
 
 Removing a *tail* monitor (docker, journald, file) still wants a
@@ -161,7 +161,7 @@ Removing a *tail* monitor (docker, journald, file) still wants a
 
 The four workflows are inherited from upstream and all active, but nothing has
 run: they trigger on `master`, on tags, and on pull requests, none of which this
-fork's `kirill` branch touches. Before relying on CI here, know that
+fork's `fork` branch touches. Before relying on CI here, know that
 
 - `build.yml` carries a nightly cron that builds whenever `develop` moved,
 - the macOS and iOS legs need signing secrets this fork does not have and will

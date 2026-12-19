@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 ONTO="${1:-upstream/develop}"
-MINE="${2:-kirill}"
+MINE="${2:-fork}"
 
 if ! git fetch -q "${ONTO%%/*}" "${ONTO#*/}" 2>/tmp/fork-fetch.err; then
   # A fork nobody can ask about must not read as one that is up to date.
