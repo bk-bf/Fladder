@@ -1,6 +1,6 @@
 # Fladder — fork conventions
 
-This is a fork of `Fladder-App/Fladder`. Our line is the **`fork`** branch; it
+This is a fork of `DonutWare/Fladder`. Our line is the **`fork`** branch; it
 is the default branch here and everything ships from it. Upstream's own `main`
 is their release branch, which is why ours is not called that.
 
@@ -151,7 +151,7 @@ $MON check fladder \
   --then '<what the session is asked to do>' \
   --project ~/Documents/Projects/Fladder \
   --mode acceptEdits --tag ci/cl \
-  --title 'merge upstream Fladder into the fork fork'
+  --title 'merge upstream Fladder into the fork'
 ```
 
 Removing a *tail* monitor (docker, journald, file) still wants a
