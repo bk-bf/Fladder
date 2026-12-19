@@ -2,7 +2,7 @@
 Type=Application
 Name=Fladder
 Comment=A cross-platform Jellyfin Frontend built on top of Flutter
-Exec=@ROOT@/current/fladder
+Exec=env LD_PRELOAD=/usr/lib/libgcc_s.so.1 @ROOT@/current/fladder
 Icon=@ICON@
 Terminal=false
 Categories=AudioVideo;Video;Player;
