@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fladder
+Comment=A cross-platform Jellyfin Frontend built on top of Flutter
+Exec=@ROOT@/current/fladder
+Icon=@ICON@
+Terminal=false
+Categories=AudioVideo;Video;Player;
+StartupNotify=true
+StartupWMClass=nl.jknaapen.fladder
