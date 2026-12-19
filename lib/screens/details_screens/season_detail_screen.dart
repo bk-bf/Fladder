@@ -22,6 +22,8 @@ import 'package:fladder/util/item_base_model/item_base_model_extensions.dart';
 import 'package:fladder/util/list_padding.dart';
 import 'package:fladder/util/localization_helper.dart';
 import 'package:fladder/util/people_extension.dart';
+import 'package:fladder/util/string_extensions.dart';
+import 'package:fladder/util/theme_extensions.dart';
 import 'package:fladder/util/widget_extensions.dart';
 import 'package:fladder/widgets/shared/selectable_icon_button.dart';
 
@@ -98,10 +100,37 @@ class _SeasonDetailScreenState extends ConsumerState<SeasonDetailScreen> {
                   ),
                   Row(
                     children: [
-                      EpisodeViewTypeSelector(
-                        options: EpisodeDetailsViewType.values,
-                        selected: viewType,
-                        onChanged: (value) => ref.read(clientSettingsProvider.notifier).setEpisodeViewType(value),
+                      SegmentedButton(
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.resolveWith((state) {
+                            if (state.contains(WidgetState.selected)) {
+                              return context.colors.primaryContainer;
+                            }
+                            return context.colors.surfaceContainer;
+                          }),
+                          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8, horizontal: 16)),
+                          elevation: const WidgetStatePropertyAll(5),
+                          side: const WidgetStatePropertyAll(BorderSide.none),
+                        ),
+                        showSelectedIcon: true,
+                        segments: EpisodeDetailsViewType.values
+                            .map(
+                              (e) => ButtonSegment(
+                                value: e,
+                                icon: Icon(e.icon),
+                                label: SizedBox(
+                                    height: 40,
+                                    child: Center(
+                                      child: Text(
+                                        e.name.capitalize(),
+                                      ),
+                                    )),
+                              ),
+                            )
+                            .toList(),
+                        selected: {viewType},
+                        onSelectionChanged: (newOptions) =>
+                            ref.read(clientSettingsProvider.notifier).setEpisodeViewType(newOptions.first),
                       ),
                     ],
                   ),

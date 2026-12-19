@@ -156,9 +156,10 @@ Local `.fork/bin/verify --regen --build` is what actually gates a merge here.
 
 Besides this file and `.fork/`:
 
-- **Episode List/Grid view is remembered** (season page, plus a Row/List/Grid
-  toggle on the series page), carried from upstream PR
-  https://github.com/DonutWare/Fladder/pull/1168 ahead of its merge. Upstream
-  is holding it for a season screen redesign. Once upstream merges it, take
-  upstream's side; if the redesign lands instead, keep the choice persisting
-  (`ClientSettingsModel.episodeViewType`) on whatever replaces the screen.
+- **The season page remembers List/Grid**, in
+  `ClientSettingsModel.episodeViewType`, instead of resetting to Grid on every
+  open. This takes the settings half of upstream PR
+  https://github.com/DonutWare/Fladder/pull/1168 and deliberately leaves out
+  its series page toggle: the series page stays the horizontal row. If upstream
+  merges #1168 or a redesign replaces the season screen, keep the series page
+  as the row and the season page's choice persisting.
