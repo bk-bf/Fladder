@@ -163,8 +163,8 @@ Besides this file and `.fork/`:
   its series page toggle: the series page stays the horizontal row. If upstream
   merges #1168 or a redesign replaces the season screen, keep the series page
   as the row and the season page's choice persisting.
-- **The Info dialog of a series or season adds up its episodes**
-  (`InformationModel.fromEpisodes`): episode count, total size, containers, and
-  each video, audio and subtitle value with how many episodes have it, since a
-  series or season has no file of its own to describe
+- **The Info dialog of a series or season shows folder totals**
+  (`InformationModel.fromEpisodes`): episode count, total size, and the distinct
+  video formats and audio and subtitle languages, in one card with no
+  per-episode data, since a series or season has no file of its own
   (https://github.com/bk-bf/Fladder/issues/3).
