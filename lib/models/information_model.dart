@@ -78,6 +78,68 @@ class InformationModel {
     );
   }
 
+  static InformationModel? fromEpisodes(BaseItemDto? parent, List<BaseItemDto> episodes) {
+    if (parent == null) return null;
+    final withFiles = episodes.where((e) => e.mediaSources?.isNotEmpty == true).toList();
+    final totalSize = withFiles.fold<int>(0, (sum, e) => sum + (e.mediaSources?.firstOrNull?.size ?? 0));
+    List<List<MediaStream>> streamsOf(MediaStreamType type) =>
+        withFiles.map((e) => (e.mediaStreams ?? <MediaStream>[]).where((s) => s.type == type).toList()).toList();
+    String? tally(Iterable<Object> values) {
+      final counts = <String, int>{};
+      for (final value in values) {
+        counts.update(value.toString(), (n) => n + 1, ifAbsent: () => 1);
+      }
+      if (counts.isEmpty) return null;
+      final sorted = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      return sorted.map((e) => "${e.key} ×${e.value}").join(", ");
+    }
+
+    Map<String, dynamic> summary(List<List<MediaStream>> perEpisode, Map<String, Object? Function(MediaStream)> fields) =>
+        {
+          for (final field in fields.entries)
+            field.key: tally(perEpisode.expand((streams) => streams.map(field.value).whereType<Object>().toSet())),
+        };
+
+    final video = streamsOf(MediaStreamType.video);
+    final audio = streamsOf(MediaStreamType.audio);
+    final subs = streamsOf(MediaStreamType.subtitle);
+    return InformationModel(
+      baseInformation: {
+        "Title": parent.name,
+        "Path": parent.path,
+        "Episodes": "${withFiles.length} with files of ${episodes.length}",
+        "Size": totalSize.byteFormat,
+        "Container": tally(withFiles.map((e) => e.container).whereType<String>()),
+      },
+      videoStreams: [
+        if (video.any((e) => e.isNotEmpty))
+          summary(video, {
+            "Codec": (s) => s.codec,
+            "Profile": (s) => s.profile,
+            "Resolution": (s) => "${s.width}x${s.height}",
+            "Video range type": (s) => s.videoRangeType?.value,
+            "Bit depth": (s) => s.bitDepth,
+          }),
+      ],
+      audioStreams: [
+        if (audio.any((e) => e.isNotEmpty))
+          summary(audio, {
+            "Language": (s) => s.language,
+            "Codec": (s) => s.codec,
+            "Layout": (s) => s.channelLayout,
+          }),
+      ],
+      subStreams: [
+        if (subs.any((e) => e.isNotEmpty))
+          summary(subs, {
+            "Language": (s) => s.language,
+            "Codec": (s) => s.codec,
+            "External": (s) => s.isExternal,
+          }),
+      ],
+    );
+  }
+
   InformationModel copyWith({
     Map<String, dynamic>? baseInformation,
     List<Map<String, dynamic>>? videoStreams,
