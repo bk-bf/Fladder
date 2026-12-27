@@ -145,7 +145,7 @@ The four workflows are inherited from upstream and all active, but nothing has
 run: they trigger on `master`, on tags, and on pull requests, none of which this
 fork's `fork` branch touches. Before relying on CI here, know that
 
-- `build.yml` carries a nightly cron that builds whenever `develop` moved,
+- `grep -A3 "^on:" .github/workflows/*` shows what starts each one,
 - the macOS and iOS legs need signing secrets this fork does not have and will
   fail if they ever fire,
 - `prepare-release.yml` is written for upstream's release flow, not ours.
